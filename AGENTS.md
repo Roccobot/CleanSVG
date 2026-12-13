@@ -1,12 +1,9 @@
 # AGENTS.md: le regole di `Roccobot/CleanSVG`
 
 > **Cos'è questo file.** Quello che ogni agente legge all'avvio in questo repo: Codex lo legge
-> da sé, Claude Code lo importa da `CLAUDE.md`. Contiene due blocchi: il
-> **nucleo universale**, copiato da `rules/Core.md` di `Roccobot/tools` e da modificare solo là,
-> e il **nucleo del repo**, cioè le sue regole in una riga col rimando a `Rules.md`, che ne dà il
-> testo completo e il perché.
-> ⚠️ **`Rules.md` non si carica da sé, su nessuna piattaforma** (dal 2026-10-10): si legge per
-> intero prima di lavorare su una cosa di cui parla, e le righe qui sotto dicono in quale sezione.
+> da sé, Claude Code lo importa da `CLAUDE.md`. Il blocco fra `core:begin` e `core:end` è il
+> nucleo universale, copiato da `rules/Core.md` di `Roccobot/tools`; sotto c'è la parte di questo
+> repo.
 
 <!-- core:begin (generated from rules/Core.md: edit there, never here) -->
 
@@ -103,68 +100,15 @@ Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga
 
 ## 🧭 Il nucleo di `CleanSVG`
 
-- **Che cos'è**: una pagina sola, `index.html`, senza build e senza dipendenze committate, che
-  ripulisce uno o più SVG dai metadati e dai residui delle applicazioni di disegno; è pubblicata
-  su <https://roccobot.github.io/CleanSVG/>. Tutto avviene nel browser, e la pagina lo dice
-  (`Rules.md` § '🧭 Che cos'è').
-- **Ramo principale `main`**, come dice il remoto; il testo completo delle regole vive in
-  `Rules.md`.
-- **Versione SlimVer**, con la fonte unica nella costante `VERSIONE` in testa allo script: la
-  pagina scrive da sé il numero accanto al titolo, e un secondo numero scritto a mano non si
-  aggiunge (`Rules.md` § '🔢 Versione del progetto').
-- **Verifica di pubblicazione**: un `curl` su `https://roccobot.github.io/CleanSVG/index.html`
-  cercando `const VERSIONE` (`Rules.md` § '🔢 Versione del progetto').
-- **La UI è in italiano, per deroga dichiarata** alla regola universale sui prodotti software;
-  la deroga vale solo qui, e nomi e caratteri seguono le regole generali (`Rules.md` § '🗣️ Lingua
-  della UI: italiano, ed è una deroga dichiarata').
-- **SVGO arriva da un CDN a `@latest`**, per scelta dell'utente: tre indirizzi (jsdelivr, unpkg,
-  esm.sh) provati **in parallelo**, e se nessuno risponde la pagina pulisce col suo pulitore
-  interno e lo dichiara in testata (`Rules.md` § '📦 Le librerie arrivano da un CDN, e si
-  aggiornano da sé').
-- **La rifinitura interna gira sempre, anche con SVGO**, e lavora per URI di namespace, mai per
-  prefisso: SVGO non riconosce l'URI `sodipodi-0.0.dtd` che scrive Inkscape (`Rules.md`
-  § '🧹 Che cosa si toglie, e che cosa NON si tocca').
-- **Non si toccano mai `viewBox`, `<title>` e `<desc>`**: il primo tiene il ridimensionamento, gli
-  altri due sono accessibilità; `removeViewBox` non si attiva. Si tolgono invece gli `<script>` e
-  i gestori `on...` (`Rules.md` § '🧹 Che cosa si toglie, e che cosa NON si tocca').
+- **Che cos'è**: CleanSVG, una pagina sola (`index.html`) che ripulisce gli SVG nel browser; repo
+  `Roccobot/CleanSVG`, ramo principale `main`, pubblicata su <https://roccobot.github.io/CleanSVG/>.
+- **Prima di lavorare**: `memory_context` con `project` = `cleansvg`, poi la nota
+  `regole-di-progetto/cleansvg/rules.md` di One AI Memory; `Rules.md` di questo repo ne elenca i titoli.
+- **`viewBox`, `<title>` e `<desc>` non si tolgono mai**, e la rifinitura interna gira anche dopo
+  SVGO (`Rules.md` § '🧹 Che cosa si toglie, e che cosa NON si tocca').
 - **L'anteprima è un `<img>`, mai un SVG inline**: un file arrivato da fuori non entra nel DOM
-  della pagina che lo esamina (`Rules.md` § '🖼️ L'anteprima e lo sfondo misurato').
-- **Lo sfondo dell'anteprima si misura** sulla luminanza dei pixel non trasparenti, e la
-  scacchiera resta sempre. ⚠️ La variabile dice se il **fondo** va chiaro, non il contenuto:
-  scritta al rovescio ha già messo il bianco sul bianco (`Rules.md` § '🖼️ L'anteprima e lo sfondo
-  misurato').
-- **La coda**: ogni gruppo nuovo sostituisce il precedente, i file si lavorano uno alla volta, un
-  file che fallisce non ferma il giro, e la lavorazione in volo ha una guardia che controlla che
-  la voce sia ancora in coda (`Rules.md` § '📚 La coda, e perché i file si lavorano in fila').
-- ⚠️ **I file scartati hanno la loro riga, `#scartati`**, e non finiscono nel riquadro d'errore
-  del file scelto, che si svuota e li farebbe sparire (`Rules.md` § '📚 La coda, e perché i file
-  si lavorano in fila').
-- **Un solo tasto di scaricamento**, con l'etichetta che cambia da uno a più file (ZIP); nello zip
-  i nomi restano quelli di partenza, deduplicati, e il suffisso `-pulito` vale solo per il file
-  singolo (`Rules.md` § '⬇️ Un solo tasto di scaricamento', § '🗜️ Lo zip è scritto in casa').
-- **Lo zip è scritto in casa**, senza librerie, con `CompressionStream('deflate-raw')` e le voci
-  non compresse dove manca; data e ora DOS si scrivono davvero (`Rules.md` § '🗜️ Lo zip è scritto
-  in casa').
-- **Il pannello 'File di origine'** descrive l'originale e si calcola prima della pulizia; una voce
-  senza niente da dire non compare, tranne versione, profilo e `viewBox`. ⚠️ Le dichiarazioni
-  `xmlns` non contano come riferimenti esterni (`Rules.md`, la sezione '🧾' dei due pannelli).
-- **Multi-tavola**: il caso affidabile sono gli `<svg>` annidati nella radice; per l'anteprima si
-  clona e si tolgono le altre tavole, perché i `<defs>` restano nella radice, e il file scaricato
-  le contiene tutte (`Rules.md` § '🗂️ I file multi-tavola').
-- **Il confronto della resa** rasterizza originale e pulito e li confronta pixel per pixel, alfa
-  compreso; la soglia dell'antialiasing è lo 0,2% e non si alza per far tacere l'avviso, che dice
-  i pixel e non una percentuale arrotondata a zero (`Rules.md` § '🔬 Il confronto della resa, che è
-  la promessa dello strumento').
-- **Il banco Playwright** vive nello scratchpad e va rifatto se serve: due giri, con e senza SVGO.
-  ⚠️ Se dànno lo stesso identico risultato, il banco sta misurando il ripiego (`Rules.md`
-  § '🧪 Come si prova').
-- **Le prove**: la coda con un gruppo misto, lo zip aprendolo (`zipfile` e `testzip()`), le
-  posizioni coi riquadri e a due larghezze, il contenuto di una tavola dal blob dell'anteprima; una
-  prova che invecchia si cambia, e si cancella solo quando sparisce la cosa che sorveglia
-  (`Rules.md` § '🧪 Come si prova').
-- ⚠️ **`document.createElement("li")` si scrive con le virgolette doppie**: col singolo apice il
-  controllo dei caratteri legge `li'` come un accento scritto con l'apostrofo (`Rules.md` § '🧪 Come
-  si prova').
-- **Le scelte che il file attribuisce all'utente** (il CDN a `@latest`, la lingua della UI, il
-  gruppo che sostituisce, il tasto unico, la disposizione a due colonne, il footer tolto) non si
-  rovesciano senza chiederglielo.
+  (`Rules.md` § '🖼️ L'anteprima e lo sfondo misurato').
+- **Il confronto della resa resta, e la sua soglia non si alza** per far tacere l'avviso
+  (`Rules.md` § '🔬 Il confronto della resa, che è la promessa dello strumento').
+- **Sonda di pubblicazione**: `curl` con `Cache-Control: no-cache` su
+  `https://roccobot.github.io/CleanSVG/index.html`, cercando `const VERSIONE`.
